@@ -8,6 +8,11 @@ on:
         required: false
         default: false
         type: boolean
+      github-hosted:
+        description: Use a standard GitHub-hosted runner for manual debug builds
+        required: false
+        default: false
+        type: boolean
       run-verification:
         description: Run tests and launch checks, disabled only after the release gate succeeds
         required: false
@@ -83,8 +88,8 @@ on:
 jobs:
   build:
     name: APK
-    runs-on: ${{ inputs.flex-scheduling && 'blacksmith-8vcpu-ubuntu-2604;scheduling=flex' || 'blacksmith-8vcpu-ubuntu-2604' }}
-    timeout-minutes: ${{ inputs.variant == 'foss' && 45 || 20 }}
+    runs-on: ${{ inputs.github-hosted && 'ubuntu-24.04' || (inputs.flex-scheduling && 'blacksmith-8vcpu-ubuntu-2604;scheduling=flex' || 'blacksmith-8vcpu-ubuntu-2604') }}
+    timeout-minutes: ${{ inputs.github-hosted && 90 || (inputs.variant == 'foss' && 45 || 20) }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -104,6 +109,7 @@ jobs:
         env:
           APP_VERSION_OVERRIDE: ${{ inputs.app-version }}
           BUILD_VARIANT: ${{ inputs.variant }}
+          GITHUB_HOSTED: ${{ inputs.github-hosted }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           UPLOAD_SENTRY: ${{ inputs.upload-sentry }}
           LASTFM_API_KEY: ${{ inputs.variant != 'foss' && secrets.LASTFM_API_KEY || '' }}
@@ -114,6 +120,10 @@ jobs:
           set -euo pipefail
           if [[ "$BUILD_VARIANT" != "debug" && "$BUILD_VARIANT" != "release" && "$BUILD_VARIANT" != "foss" ]]; then
             echo "Unsupported Android variant: $BUILD_VARIANT" >&2
+            exit 1
+          fi
+          if [[ "$GITHUB_HOSTED" == "true" && "$BUILD_VARIANT" != "debug" ]]; then
+            echo "GitHub-hosted builds support the debug variant only" >&2
             exit 1
           fi
 
@@ -166,9 +176,30 @@ jobs:
           accept-android-sdk-licenses: false
           packages: ''
 
+      - name: Install Android CLI for GitHub-hosted builds
+        if: inputs.github-hosted
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$RUNNER_TEMP/gloom-android-tools"
+          mkdir -p "$tools" "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL --retry 3 -o "$tools/tools.zip" \
+            https://dl.google.com/android/repository/commandlinetools-linux-16111833_latest.zip
+          unzip -q "$tools/tools.zip" -d "$tools"
+          mv "$tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/gloom"
+          echo "$ANDROID_HOME/cmdline-tools/gloom/bin" >> "$GITHUB_PATH"
+
       - name: Install Android SDK packages
         shell: bash
-        run: android --sdk="$ANDROID_HOME" --no-metrics sdk install platform-tools < <(yes)
+        env:
+          GITHUB_HOSTED: ${{ inputs.github-hosted }}
+        run: |
+          if [[ "$GITHUB_HOSTED" == "true" ]]; then
+            android --sdk="$ANDROID_HOME" --no-metrics sdk install \
+              platform-tools build-tools/36.0.0 platforms/android-35 platforms/android-37.2 < <(yes)
+          else
+            android --sdk="$ANDROID_HOME" --no-metrics sdk install platform-tools < <(yes)
+          fi
 
       - name: Prepare Android signing
         if: inputs.assemble && inputs.variant != 'debug'
@@ -199,6 +230,7 @@ jobs:
           LASTFM_SECRET: ${{ inputs.variant != 'foss' && secrets.LASTFM_SECRET || '' }}
           LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
           LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
+          GITHUB_HOSTED: ${{ inputs.github-hosted }}
         run: |
           set -euo pipefail
           # Each distribution variant is one Gradle variant of the store flavor and its build type.
@@ -238,10 +270,24 @@ jobs:
               tasks+=(":androidApp:assemble$gradle_variant_task")
             fi
           fi
-          # gradle.properties caps local builds at 4 workers and 4 GiB; the CI runner has 8 vCPUs.
-          ./gradlew "${tasks[@]}" --no-daemon --max-workers="$(nproc)" \
-            "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
-            "${extra_args[@]}"
+          if [[ "$GITHUB_HOSTED" == "true" && "$BUILD_VARIANT" == "debug" ]]; then
+            # Run checks separately so a smaller hosted runner does not run lint and tests together.
+            export CMAKE_BUILD_PARALLEL_LEVEL=1
+            compile_task=:androidApp:compileStandardDebugKotlin
+            [[ "$ASSEMBLE" == "true" ]] && compile_task=:androidApp:assembleStandardDebug
+            ./gradlew "$compile_task" --no-daemon --no-parallel --max-workers=1 \
+              "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=768m -XX:ReservedCodeCacheSize=256m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+            for task in "${tasks[@]}"; do
+              [[ "$task" == ":androidApp:assembleStandardDebug" ]] && continue
+              ./gradlew "$task" --no-daemon --no-parallel --max-workers=1 \
+                "-Dorg.gradle.jvmargs=-Xmx2500m -XX:MaxMetaspaceSize=768m -XX:ReservedCodeCacheSize=256m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+            done
+          else
+            # gradle.properties caps local builds at 4 workers and 4 GiB; the CI runner has 8 vCPUs.
+            ./gradlew "${tasks[@]}" --no-daemon --max-workers="$(nproc)" \
+              "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+              "${extra_args[@]}"
+          fi
 
       - name: Upload lint report
         if: failure() && inputs.variant == 'debug'

@@ -22,6 +22,7 @@ jobs:
       contents: read
     with:
       variant: ${{ inputs.variant || 'debug' }}
+      github-hosted: ${{ inputs.variant == 'debug' }}
       upload-artifact: ${{ github.event_name == 'workflow_dispatch' }}
       require-signing: ${{ inputs.variant != 'debug' }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}

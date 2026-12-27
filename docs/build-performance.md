@@ -69,6 +69,14 @@ After an FFmpeg update, test the packages on every platform, including Native Im
 
 ## Runners
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:81fa4534c99acd810159d47c2036b971b3d4e80e3cb15621f6e8112f31777ee4 -->
+
+Manually dispatched Android debug builds use GitHub-hosted Ubuntu runners so forks can build without Blacksmith. They install the Android CLI and run assembly, lint and tests separately with one worker to fit smaller runners. CI and release builds retain their configured Blacksmith runners.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 Android release packaging uses 8 vCPUs for compilation and R8; debug verification uses 4. Linux packaging uses 4 vCPUs on x64 and 8 on ARM64. Windows x64 packaging uses 4. Windows ARM64 packages natively on GitHub's `windows-11-arm` runner; the `WINDOWS_ARM64_RUNNER` repository variable selects a larger native runner. macOS packaging and iOS use 6, with bounded iOS workers. iOS release links the device framework in its own step before Xcode packaging; the simulator and device frameworks target different architectures and cannot share a link.
 
 ## Blacksmith scheduling
