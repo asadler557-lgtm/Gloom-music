@@ -196,6 +196,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_login
 import com.metrolist.shared.generated.resources.action_not_now
 import com.metrolist.shared.generated.resources.app_name
+import com.metrolist.shared.generated.resources.app_name_debug
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.continue_playback_message
 import com.metrolist.shared.generated.resources.continue_playback_title
@@ -1650,7 +1651,7 @@ private fun runDesktopApp(args: Array<String>) {
             }
         }
 
-        val appTitle = if (BuildConfig.DEBUG) "Metrolist Debug" else "Metrolist"
+        val appTitle = stringResource(if (BuildConfig.DEBUG) Res.string.app_name_debug else Res.string.app_name)
         val windowTitle =
             if (backendReady) {
                 PlayerState.currentTrack?.takeIf { it.title.isNotBlank() }?.let { track ->

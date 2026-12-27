@@ -8,8 +8,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <!-- Translators: Label for app name in the multiple app screens. -->
-    <string name="app_name" translatable="false">Metrolist</string>
-    <string name="app_name_debug" translatable="false">Metrolist Debug</string>
+    <string name="app_name" translatable="false">Gloom Music</string>
+    <string name="app_name_debug" translatable="false">Gloom Music Debug</string>
     <string name="account_menu_license" translatable="false">GPL-3.0 MetrolistGroup</string>
     <!-- Translators: Apple mobile platform name displayed in application information. -->
     <!-- Translators: Navigation label for home in the multiple app screens. -->
@@ -943,7 +943,7 @@
     <!-- Translators: Supporting text beneath the available option in the settings. -->
     <string name="settings_updates_available_description">A new Metrolist update is available</string>
     <!-- Translators: Heading for about in the settings. -->
-    <string name="settings_about_title">About Metrolist</string>
+    <string name="settings_about_title">About Gloom Music</string>
     <!-- Translators: Heading for devtools in the settings and app-wide dialogs. -->
     <string name="devtools_title" translatable="false">Devtools</string>
     <!-- Translators: Label for devtools enabled in the About screen. -->
@@ -2095,7 +2095,7 @@
 
     <!-- Side Menu -->
     <!-- Translators: Label for welcome; retained for translation compatibility but not currently referenced by app code. -->
-    <string name="side_menu_welcome">Welcome to Metrolist</string>
+    <string name="side_menu_welcome">Welcome to Gloom Music</string>
     <!-- Translators: Imperative action label for sign in prompt; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for view token; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Confirmation prompt for view token; retained for translation compatibility but not currently referenced by app code. -->

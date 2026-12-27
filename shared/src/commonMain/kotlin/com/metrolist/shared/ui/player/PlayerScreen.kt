@@ -220,6 +220,7 @@ import com.metrolist.shared.ui.components.BottomSheet
 import com.metrolist.shared.ui.components.BottomSheetState
 import com.metrolist.shared.ui.components.COLLAPSED_ANCHOR
 import com.metrolist.shared.ui.components.CrossfadeArtwork
+import com.metrolist.shared.ui.components.GloomAtmosphere
 import com.metrolist.shared.ui.components.LiquidBackground
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.LocalPlayerAdaptiveBackdrop
@@ -278,7 +279,9 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.DefaultThemeColor
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
+import com.metrolist.shared.ui.theme.getGradientColors
 import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
 import com.metrolist.shared.ui.tv.requestFocusWhenReady
 import com.metrolist.shared.ui.utils.supportsNativeBlur
@@ -1424,7 +1427,16 @@ fun PlayerScreen(
         }
     }
 
-    val gradientColors = if (currentSong?.displayThumbnail != null) uiState.gradientColors else emptyList()
+    val gradientColors =
+        if (playerBackground == PlayerBackgroundStyle.ANIMATED_GRADIENT &&
+            !Settings.shared.materialYouEnabled && Settings.shared.selectedThemeColor == 0L
+        ) {
+            getGradientColors(DefaultThemeColor)
+        } else if (currentSong?.displayThumbnail != null) {
+            uiState.gradientColors
+        } else {
+            emptyList()
+        }
 
     val prepareVideoSurface =
         !showVideoSurface &&
@@ -2091,6 +2103,12 @@ fun PlayerScreen(
                                 }
                             }
                         }
+                    }
+
+                    if (isPlayerContentVisible && !isFullscreen && !showVideoSurface &&
+                        playerBackground == PlayerBackgroundStyle.ANIMATED_GRADIENT
+                    ) {
+                        GloomAtmosphere(Modifier.matchParentSize(), player = true)
                     }
 
                     SharedTransitionLayout(

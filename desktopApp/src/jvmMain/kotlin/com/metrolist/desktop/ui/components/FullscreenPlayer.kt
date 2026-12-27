@@ -115,6 +115,7 @@ import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.GloomAtmosphere
 import com.metrolist.shared.ui.components.LiquidBackground
 import com.metrolist.shared.ui.components.LocalPlayerControlBlendMode
 import com.metrolist.shared.ui.components.PlayerControlColors
@@ -253,6 +254,9 @@ fun FullscreenPlayerView(
                     foregroundColor = iconTint.copy(alpha = 1f),
                 )
             }
+            if (!stackedArtwork && playerBackgroundStyle == PlayerBackgroundStyle.ANIMATED_GRADIENT) {
+                GloomAtmosphere(Modifier.matchParentSize(), player = true)
+            }
             var artworkCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
             Box(
                 Modifier
@@ -280,6 +284,9 @@ fun FullscreenPlayerView(
                             hasAnimatedFrame = hasAnimatedFrame,
                             onHasAnimatedFrameChanged = { hasAnimatedFrame = it },
                         )
+                        if (playerBackgroundStyle == PlayerBackgroundStyle.ANIMATED_GRADIENT) {
+                            GloomAtmosphere(Modifier.matchParentSize(), player = true)
+                        }
                         if (animatedCoverUrl != null) {
                             val fadeHeight = with(LocalDensity.current) { 48.dp.toPx() }
                             Box(

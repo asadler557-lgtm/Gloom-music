@@ -42,7 +42,7 @@ import com.metrolist.shared.utils.artworkColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-val DefaultThemeColor = Color(0xFF6750A4)
+val DefaultThemeColor = Color(0xFF9B5DE5)
 
 /** Not static: only the player reads it, and a static local would recompose the whole app on each track change. */
 val LocalPlayerDarkThemeColorScheme = compositionLocalOf<ColorScheme?> { null }
@@ -234,7 +234,23 @@ private fun generatedColorScheme(
         style = style,
         contrastLevel = contrastLevel,
         specVersion = ColorSpec.SpecVersion.SPEC_2025,
-    )
+    ).let { scheme ->
+        if (isDark && seedColor == DefaultThemeColor && style == PaletteStyle.TonalSpot) {
+            scheme.copy(
+                background = Color(0xFF0C0911),
+                surface = Color(0xFF0C0911),
+                surfaceDim = Color(0xFF0C0911),
+                surfaceBright = Color(0xFF332C3B),
+                surfaceContainerLowest = Color(0xFF08060C),
+                surfaceContainerLow = Color(0xFF15101C),
+                surfaceContainer = Color(0xFF1B1522),
+                surfaceContainerHigh = Color(0xFF261F2D),
+                surfaceContainerHighest = Color(0xFF312938),
+            )
+        } else {
+            scheme
+        }
+    }
 
 fun ColorScheme.pureBlack() =
     copy(

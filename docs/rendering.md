@@ -1,5 +1,15 @@
 # Rendering
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0b07cf78212e560018c33d572d71dc755760b2533e4e0d3f316f1d4bf83835a9 -->
+
+## Gloom atmosphere
+
+The default appearance uses a dark purple palette and an animated player gradient. The main content, settings and animated-gradient player show a subtle star field. The stars stop moving when reduced motion or the animation setting is off, and the layer is omitted for light and pure-black themes. Saved appearance selections remain in effect. When dynamic colors are disabled and no custom color is selected, the mobile animated player uses the default purple gradient.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Artwork
 
 Shared collection covers resolve through `LibraryCovers.kt`. Keep user-selected covers ahead of built-in resources. Android widgets and Android Auto use the same artwork provider for offline covers. Android's image loader also falls back to retained download covers when its normal request fails, including in the player and song lists. Retained download covers use a stable identity that ignores cache-busting revisions, query strings, display sizes and video renditions, so a refetched URL keeps resolving to the PNG already on disk. Legacy keys remain readable and are included when pruning.

@@ -36,10 +36,14 @@ internal fun rememberDecorativeAnimationPhase(
     cycleMillis: Int,
     running: Boolean = true,
     reverse: Boolean = false,
+    ignoreContentObscured: Boolean = false,
+    minimumInterval: Duration = Duration.ZERO,
 ): State<Float> {
-    val interval = LocalDecorativeAnimationInterval.current
+    val interval = maxOf(LocalDecorativeAnimationInterval.current, minimumInterval)
     val shown by LocalVisualWorkActive.current.collectAsState()
-    val active = running && cycleMillis > 0 && shown && LocalRootContentActive.current && !LocalContentObscured.current
+    val active =
+        running && cycleMillis > 0 && shown && LocalRootContentActive.current &&
+            (ignoreContentObscured || !LocalContentObscured.current)
     val phase = remember { mutableFloatStateOf(0f) }
     var elapsed by remember { mutableDoubleStateOf(0.0) }
     val scale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f

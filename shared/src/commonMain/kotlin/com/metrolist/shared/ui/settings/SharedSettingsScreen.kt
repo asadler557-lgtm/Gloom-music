@@ -109,6 +109,7 @@ import com.metrolist.shared.playlistimport.PlaylistImportProgressIndicator
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.ExpressiveSwitch
+import com.metrolist.shared.ui.components.GloomAtmosphere
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.SwipeBackLayout
 import com.metrolist.shared.ui.components.focusOutline
@@ -253,16 +254,19 @@ internal fun SharedSettingsRegistryScreen(
                         .windowInsetsPadding(WindowInsets.safeDrawing),
                 spacing = 0.dp,
                 firstPane = {
-                    SettingsNavigationPane(
-                        registry = registry,
-                        selectedPageId = registry.pages.firstOrNull { it.id.name == pageStack.firstOrNull() }?.id ?: detailPageId,
-                        bottomContentPadding = host.bottomContentPadding,
-                        onPageSelected = { openPage(it) },
-                        onSearchResultSelected = { pageId, itemId ->
-                            openPage(pageId, highlightedId = itemId)
-                        },
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    Box(Modifier.fillMaxSize()) {
+                        GloomAtmosphere(Modifier.matchParentSize())
+                        SettingsNavigationPane(
+                            registry = registry,
+                            selectedPageId = registry.pages.firstOrNull { it.id.name == pageStack.firstOrNull() }?.id ?: detailPageId,
+                            bottomContentPadding = host.bottomContentPadding,
+                            onPageSelected = { openPage(it) },
+                            onSearchResultSelected = { pageId, itemId ->
+                                openPage(pageId, highlightedId = itemId)
+                            },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
                 },
                 secondPane = {
                     Column(
@@ -311,6 +315,7 @@ internal fun SharedSettingsRegistryScreen(
                                 modifier = Modifier.fillMaxSize(),
                             ) { pageId ->
                                 Box(Modifier.fillMaxSize()) {
+                                    GloomAtmosphere(Modifier.matchParentSize())
                                     pageId?.let(registry::get)?.let { page ->
                                         SettingsDetailPane(
                                             page = page,
@@ -435,6 +440,7 @@ private fun CompactSettingsHome(
         },
     ) { padding ->
         Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier) {
+            GloomAtmosphere(Modifier.matchParentSize())
             SettingsHomeList(
                 registry = registry,
                 listState = listState,
@@ -519,6 +525,7 @@ private fun CompactSettingsDetail(
         },
     ) { padding ->
         Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier) {
+            GloomAtmosphere(Modifier.matchParentSize())
             if (page.custom) {
                 Box(
                     modifier =
