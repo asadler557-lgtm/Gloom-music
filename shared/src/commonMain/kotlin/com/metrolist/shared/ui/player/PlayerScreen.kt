@@ -2105,9 +2105,7 @@ fun PlayerScreen(
                         }
                     }
 
-                    if (isPlayerContentVisible && !isFullscreen && !showVideoSurface &&
-                        playerBackground == PlayerBackgroundStyle.ANIMATED_GRADIENT
-                    ) {
+                    if (isPlayerContentVisible && !isFullscreen && !showVideoSurface) {
                         GloomAtmosphere(Modifier.matchParentSize(), player = true)
                     }
 

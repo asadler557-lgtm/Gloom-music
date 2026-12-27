@@ -2,11 +2,11 @@
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:0b07cf78212e560018c33d572d71dc755760b2533e4e0d3f316f1d4bf83835a9 -->
+<!-- coderabbit-ai-generated-section:v1:32f94bb92b10f5a73484397b2e2972f221917116d77f47c3eaaf1eea5beebccd -->
 
 ## Gloom atmosphere
 
-The default appearance uses a dark purple palette and an animated player gradient. The main content, settings and animated-gradient player show a subtle star field. The stars stop moving when reduced motion or the animation setting is off, and the layer is omitted for light and pure-black themes. Saved appearance selections remain in effect. When dynamic colors are disabled and no custom color is selected, the mobile animated player uses the default purple gradient.
+The default appearance uses a dark purple palette and an animated player gradient. The main content, settings and player background styles show a twinkling star field; video and fullscreen artwork are unobstructed. Stars stop moving when reduced motion or the animation setting is off, and the layer is omitted for light and pure-black themes. Saved appearance selections remain in effect. When dynamic colors are disabled and no custom color is selected, the mobile animated player uses the default purple gradient.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
